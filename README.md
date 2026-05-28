@@ -80,6 +80,141 @@ The integration uses Vonage Voice API outbound calls and a `talk` NCCO. Vonage's
 
 Vonage still accepts the older `voiceName` parameter, but it is deprecated and does not include newer styles or languages. Prefer `language` + `style`.
 
+## Vonage / Nexmo setup for outbound alarm calls
+
+This integration uses Vonage to place outbound calls from Home Assistant, for example to notify you when an alarm is triggered.
+
+### 1. Create a Vonage account
+
+1. Go to Vonage Communications APIs and create an account.
+2. Add billing credit. Trial accounts may have limitations.
+3. In the Vonage dashboard, copy your account `API Key` and `API Secret` for general account/API access.
+
+Important: this Home Assistant integration places Voice API calls using a Vonage Voice API application, so the fields you configure in Home Assistant are the `Application ID` and `Private key PEM`, not the account `API Key` and `API Secret`.
+
+### 2. Create a Voice API application
+
+1. In the Vonage dashboard, create a new application.
+2. Enable the Voice capability.
+3. Generate and download the private key.
+4. Copy the application ID.
+5. Link your outbound caller number to the application if Vonage requires it for your account setup.
+
+You will use these values in Home Assistant:
+
+```text
+Vonage application ID = Application ID from the Voice API application
+Private key PEM       = downloaded private key contents
+Vonage from number    = your Vonage/BYON caller ID number
+```
+
+### 3. Decide how you want to use the caller ID
+
+There are two common options.
+
+#### Option A: Buy a Vonage number
+
+You request a new virtual number from Vonage.
+
+For Spanish landline numbers, Vonage may ask for proof of address, such as:
+
+- Utility bill.
+- Business registration document.
+- Other document showing your name/company and address.
+
+Vonage may require address documentation for some countries or numbers before activation.
+
+#### Option B: BYON / Bring Your Own Number
+
+BYON means "Bring Your Own Number".
+
+In this mode, you keep your current number with your existing provider and only use it as caller ID in Vonage.
+
+Important: this is not the same as porting the number.
+
+Vonage may ask for:
+
+- Proof of ownership of the number, for example:
+  - Phone bill.
+  - Invoice.
+  - Screenshot from your provider portal.
+  - Email showing your name and the phone number.
+- A signed LOA / Letter of Agency.
+- The number you want to use as caller ID.
+
+When sending the LOA, make it clear that you do not want to port or transfer the number.
+
+Example message:
+
+```text
+Hi Vonage,
+
+Please find attached the signed LOA and proof of ownership for my number.
+
+Just to clarify, I would like to use this number under the BYON approach only,
+as caller ID, and I do not want to transfer or port the number from my current
+provider.
+
+Please confirm that the number will remain active with my current carrier.
+
+Best regards,
+```
+
+### 4. Fill the LOA
+
+Typical LOA fields:
+
+- Customer name.
+- Service address.
+- Current phone number.
+- Current carrier/provider.
+- Account number, if available.
+- Signature.
+- Printed name.
+- Date.
+
+If you do not know the account number, use `N/A`.
+
+For Spanish mobile providers, use the provider name, for example:
+
+```text
+Current carrier: Simyo
+```
+
+### 5. Configure the integration
+
+In Home Assistant, configure the Vonage Voice API application credentials:
+
+```text
+Vonage application ID: "YOUR_VONAGE_APPLICATION_ID"
+Private key PEM: "-----BEGIN PRIVATE KEY-----..."
+Vonage from number: "34XXXXXXXXX"
+Default recipient phone number: "34XXXXXXXXX"
+```
+
+Use international phone numbers without spaces. E.164 with `+` is common in Vonage documentation, but this integration also works with the plain international digits format used by the Vonage Voice API examples:
+
+```text
++34600111222
+34600111222
+```
+
+### 6. Security recommendations
+
+Do not commit secrets to GitHub.
+
+For this UI-based integration, credentials are stored by Home Assistant in the config entry storage. Protect your Home Assistant backups, because they can contain the private key.
+
+If you ever paste a private key, API secret, or long-lived Home Assistant token into a chat, issue, log, or public place, rotate it.
+
+### 7. Notes
+
+- BYON only uses your existing number as caller ID.
+- Buying a Vonage number gives you a new virtual number.
+- Some countries require extra documentation before numbers can be activated.
+- Always confirm with Vonage support whether the process is BYON or number porting.
+- This integration does not need `configuration.yaml` or `secrets.yaml`; configure it from the Home Assistant UI.
+
 ## Configuration fields
 
 `Vonage application ID`  
