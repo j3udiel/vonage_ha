@@ -15,15 +15,21 @@ from .client import VonageCallResult, VonageVoiceClient
 from .const import (
     ATTR_LANGUAGE,
     ATTR_MESSAGE,
+    ATTR_PREMIUM,
     ATTR_RECIPIENT_NAME,
+    ATTR_STYLE,
     ATTR_TO_NUMBER,
     ATTR_VOICE,
     CONF_APPLICATION_ID,
     CONF_DEFAULT_LANGUAGE,
+    CONF_DEFAULT_PREMIUM,
     CONF_DEFAULT_RECIPIENT,
+    CONF_DEFAULT_STYLE,
     CONF_DEFAULT_VOICE,
     CONF_FROM_NUMBER,
     CONF_PRIVATE_KEY,
+    DEFAULT_PREMIUM,
+    DEFAULT_STYLE,
     DOMAIN,
     PLATFORMS,
     SERVICE_CALL,
@@ -83,6 +89,8 @@ def _register_services(hass: HomeAssistant) -> None:
             message=call.data[ATTR_MESSAGE],
             language=call.data.get(ATTR_LANGUAGE),
             voice=call.data.get(ATTR_VOICE),
+            style=call.data.get(ATTR_STYLE),
+            premium=call.data.get(ATTR_PREMIUM),
             recipient_name=call.data.get(ATTR_RECIPIENT_NAME),
         )
 
@@ -95,6 +103,8 @@ def _register_services(hass: HomeAssistant) -> None:
             message=call.data.get(ATTR_MESSAGE, "Home Assistant Vonage test call."),
             language=call.data.get(ATTR_LANGUAGE),
             voice=call.data.get(ATTR_VOICE),
+            style=call.data.get(ATTR_STYLE),
+            premium=call.data.get(ATTR_PREMIUM),
             recipient_name="Default recipient",
         )
 
@@ -124,15 +134,39 @@ async def _send_call(
     message: str,
     language: str | None,
     voice: str | None,
+    style: int | None,
+    premium: bool | None,
     recipient_name: str | None,
 ) -> VonageCallResult:
     data: VonageAIData = hass.data[DOMAIN][entry.entry_id]
+    options = entry.options
+    configured_style = options.get(
+        CONF_DEFAULT_STYLE,
+        entry.data.get(CONF_DEFAULT_STYLE, DEFAULT_STYLE),
+    )
+    configured_voice = options.get(CONF_DEFAULT_VOICE, entry.data.get(CONF_DEFAULT_VOICE))
+    resolved_voice = voice if voice is not None else configured_voice
+    resolved_style = int(style) if style is not None else None
+    if resolved_style is None and not resolved_voice:
+        resolved_style = int(configured_style)
     try:
         result = await data.client.call(
             to_number=to_number,
             message=message,
-            language=language or entry.data[CONF_DEFAULT_LANGUAGE],
-            voice=voice if voice is not None else entry.data.get(CONF_DEFAULT_VOICE),
+            language=language or options.get(CONF_DEFAULT_LANGUAGE, entry.data[CONF_DEFAULT_LANGUAGE]),
+            voice=resolved_voice,
+            style=resolved_style,
+            premium=bool(
+                resolved_style is not None
+                and (
+                    premium
+                    if premium is not None
+                    else options.get(
+                        CONF_DEFAULT_PREMIUM,
+                        entry.data.get(CONF_DEFAULT_PREMIUM, DEFAULT_PREMIUM),
+                    )
+                )
+            ),
         )
     except Exception as err:  # noqa: BLE001
         data.last_status = "error"
@@ -146,4 +180,3 @@ async def _send_call(
     data.last_message = message
     _LOGGER.info("Vonage call created: %s", result.uuid)
     return result
-

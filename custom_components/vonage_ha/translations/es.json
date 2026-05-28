@@ -10,8 +10,20 @@
           "from_number": "Numero Vonage de origen",
           "default_recipient": "Telefono destinatario por defecto",
           "default_language": "Idioma por defecto",
-          "default_voice": "Voz por defecto"
+          "default_style": "Estilo de voz por defecto",
+          "default_premium": "Usar voz premium por defecto",
+          "default_voice": "voiceName heredado"
         }
+      }
+    },
+    "options": {
+      "title": "Opciones de Vonage HA Voice Alerts",
+      "description": "Configura idioma, estilo y uso de voz premium por defecto.",
+      "data": {
+        "default_language": "Idioma por defecto",
+        "default_style": "Estilo de voz por defecto",
+        "default_premium": "Usar voz premium por defecto",
+        "default_voice": "voiceName heredado"
       }
     }
   },
@@ -27,4 +39,3 @@
     }
   }
 }
-

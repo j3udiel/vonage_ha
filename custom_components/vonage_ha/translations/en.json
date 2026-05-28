@@ -10,8 +10,20 @@
           "from_number": "Vonage from number",
           "default_recipient": "Default recipient phone number",
           "default_language": "Default language",
-          "default_voice": "Default voice"
+          "default_style": "Default voice style",
+          "default_premium": "Use premium voice by default",
+          "default_voice": "Legacy voiceName"
         }
+      }
+    },
+    "options": {
+      "title": "Vonage HA Voice Alerts options",
+      "description": "Configure default text-to-speech language, style, and premium voice usage.",
+      "data": {
+        "default_language": "Default language",
+        "default_style": "Default voice style",
+        "default_premium": "Use premium voice by default",
+        "default_voice": "Legacy voiceName"
       }
     }
   },
@@ -27,4 +39,3 @@
     }
   }
 }
-

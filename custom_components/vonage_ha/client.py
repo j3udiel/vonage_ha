@@ -46,6 +46,8 @@ class VonageVoiceClient:
         message: str,
         language: str,
         voice: str | None = None,
+        style: int | None = None,
+        premium: bool = False,
     ) -> VonageCallResult:
         """Create an outbound call with a talk NCCO."""
         talk: dict[str, Any] = {
@@ -53,7 +55,11 @@ class VonageVoiceClient:
             "text": message,
             "language": language,
         }
-        if voice:
+        if style is not None:
+            talk["style"] = style
+        if premium:
+            talk["premium"] = True
+        if voice and style is None:
             talk["voiceName"] = voice
 
         payload = {
@@ -88,4 +94,3 @@ class VonageVoiceClient:
             "jti": str(uuid.uuid4()),
         }
         return jwt.encode(payload, self._private_key, algorithm="RS256")
-

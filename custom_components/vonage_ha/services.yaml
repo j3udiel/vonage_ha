@@ -26,9 +26,23 @@ call:
       selector:
         text:
     voice:
-      name: Voice
+      name: Legacy voiceName
+      description: Deprecated Vonage voiceName. Prefer language + style.
       selector:
         text:
+    style:
+      name: Voice style
+      description: Numeric Vonage TTS style for the selected language.
+      selector:
+        number:
+          min: 0
+          max: 99
+          mode: box
+    premium:
+      name: Premium voice
+      description: Use the premium version of the selected style when Vonage provides one.
+      selector:
+        boolean:
 
 test_call:
   name: Test call
@@ -48,7 +62,20 @@ test_call:
       selector:
         text:
     voice:
-      name: Voice
+      name: Legacy voiceName
+      description: Deprecated Vonage voiceName. Prefer language + style.
       selector:
         text:
-
+    style:
+      name: Voice style
+      description: Numeric Vonage TTS style for the selected language.
+      selector:
+        number:
+          min: 0
+          max: 99
+          mode: box
+    premium:
+      name: Premium voice
+      description: Use the premium version of the selected style when Vonage provides one.
+      selector:
+        boolean:

@@ -10,8 +10,12 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from . import _send_call
 from .const import (
     CONF_DEFAULT_LANGUAGE,
+    CONF_DEFAULT_PREMIUM,
     CONF_DEFAULT_RECIPIENT,
+    CONF_DEFAULT_STYLE,
     CONF_DEFAULT_VOICE,
+    DEFAULT_PREMIUM,
+    DEFAULT_STYLE,
     DOMAIN,
 )
 
@@ -50,8 +54,12 @@ class VonageAITestCallButton(ButtonEntity):
             self.entry,
             to_number=self.entry.data[CONF_DEFAULT_RECIPIENT],
             message="Home Assistant Vonage test call.",
-            language=self.entry.data[CONF_DEFAULT_LANGUAGE],
-            voice=self.entry.data.get(CONF_DEFAULT_VOICE),
+            language=self.entry.options.get(CONF_DEFAULT_LANGUAGE, self.entry.data[CONF_DEFAULT_LANGUAGE]),
+            voice=self.entry.options.get(CONF_DEFAULT_VOICE, self.entry.data.get(CONF_DEFAULT_VOICE)),
+            style=self.entry.options.get(CONF_DEFAULT_STYLE, self.entry.data.get(CONF_DEFAULT_STYLE, DEFAULT_STYLE)),
+            premium=self.entry.options.get(
+                CONF_DEFAULT_PREMIUM,
+                self.entry.data.get(CONF_DEFAULT_PREMIUM, DEFAULT_PREMIUM),
+            ),
             recipient_name="Default recipient",
         )
-
