@@ -1,0 +1,30 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Vonage HA Voice Alerts",
+        "description": "Configure Vonage Voice API credentials and a default test recipient.",
+        "data": {
+          "application_id": "Vonage application ID",
+          "private_key": "Private key PEM",
+          "from_number": "Vonage from number",
+          "default_recipient": "Default recipient phone number",
+          "default_language": "Default language",
+          "default_voice": "Default voice"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_status": { "name": "Last status" },
+      "last_call_uuid": { "name": "Last call UUID" },
+      "last_error": { "name": "Last error" },
+      "last_recipient": { "name": "Last recipient" }
+    },
+    "button": {
+      "test_call": { "name": "Test call" }
+    }
+  }
+}
+

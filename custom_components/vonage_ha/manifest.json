@@ -1,0 +1,12 @@
+{
+  "domain": "vonage_ha",
+  "name": "Vonage HA Voice Alerts",
+  "codeowners": [],
+  "config_flow": true,
+  "documentation": "https://github.com/j3udiel/vonage_ha",
+  "integration_type": "service",
+  "iot_class": "cloud_push",
+  "issue_tracker": "https://github.com/j3udiel/vonage_ha/issues",
+  "requirements": ["PyJWT>=2.8.0"],
+  "version": "0.1.0"
+}

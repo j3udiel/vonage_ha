@@ -1,0 +1,54 @@
+call:
+  name: Call
+  description: Place an outbound Vonage text-to-speech call.
+  fields:
+    config_entry_id:
+      name: Config entry ID
+      selector:
+        text:
+    to_number:
+      name: To number
+      required: true
+      selector:
+        text:
+    recipient_name:
+      name: Recipient name
+      selector:
+        text:
+    message:
+      name: Message
+      required: true
+      selector:
+        text:
+          multiline: true
+    language:
+      name: Language
+      selector:
+        text:
+    voice:
+      name: Voice
+      selector:
+        text:
+
+test_call:
+  name: Test call
+  description: Call the default recipient using the default Vonage settings.
+  fields:
+    config_entry_id:
+      name: Config entry ID
+      selector:
+        text:
+    message:
+      name: Message
+      selector:
+        text:
+          multiline: true
+    language:
+      name: Language
+      selector:
+        text:
+    voice:
+      name: Voice
+      selector:
+        text:
+
