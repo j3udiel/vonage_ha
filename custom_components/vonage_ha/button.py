@@ -12,10 +12,8 @@ from .const import (
     CONF_DEFAULT_LANGUAGE,
     CONF_DEFAULT_PREMIUM,
     CONF_DEFAULT_RECIPIENT,
-    CONF_DEFAULT_STYLE,
     CONF_DEFAULT_VOICE,
     DEFAULT_PREMIUM,
-    DEFAULT_STYLE,
     DOMAIN,
 )
 
@@ -53,10 +51,14 @@ class VonageAITestCallButton(ButtonEntity):
             self.hass,
             self.entry,
             to_number=self.entry.data[CONF_DEFAULT_RECIPIENT],
-            message="Home Assistant Vonage test call.",
-            language=self.entry.options.get(CONF_DEFAULT_LANGUAGE, self.entry.data[CONF_DEFAULT_LANGUAGE]),
-            voice=self.entry.options.get(CONF_DEFAULT_VOICE, self.entry.data.get(CONF_DEFAULT_VOICE)),
-            style=self.entry.options.get(CONF_DEFAULT_STYLE, self.entry.data.get(CONF_DEFAULT_STYLE, DEFAULT_STYLE)),
+            message="Esta es una llamada de prueba del sistema Home Assistant. La integración con Vonage funciona correctamente.",
+            language=self.entry.options.get(
+                CONF_DEFAULT_LANGUAGE, self.entry.data[CONF_DEFAULT_LANGUAGE]
+            ),
+            voice=self.entry.options.get(
+                CONF_DEFAULT_VOICE, self.entry.data.get(CONF_DEFAULT_VOICE)
+            ),
+            style=None,
             premium=self.entry.options.get(
                 CONF_DEFAULT_PREMIUM,
                 self.entry.data.get(CONF_DEFAULT_PREMIUM, DEFAULT_PREMIUM),

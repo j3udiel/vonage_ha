@@ -8,7 +8,8 @@ from typing import Any
 
 from homeassistant.components.sensor import SensorEntity, SensorEntityDescription
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import VonageAIData
@@ -65,6 +66,7 @@ class VonageAISensor(SensorEntity):
 
     entity_description: VonageAISensorDescription
     _attr_has_entity_name = True
+    _attr_should_poll = False
 
     def __init__(
         self,
@@ -73,6 +75,7 @@ class VonageAISensor(SensorEntity):
         description: VonageAISensorDescription,
     ) -> None:
         self._data = data
+        self._entry_id = entry.entry_id
         self.entity_description = description
         self._attr_unique_id = f"{entry.entry_id}_{description.key}"
         self._attr_device_info = {
@@ -87,3 +90,27 @@ class VonageAISensor(SensorEntity):
         """Return state."""
         return self.entity_description.value_fn(self._data)
 
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(
+            async_dispatcher_connect(self.hass, f"{DOMAIN}_{self._entry_id}", self._update_state)
+        )
+
+    @callback
+    def _update_state(self):
+        self.async_write_ha_state()
+
+    @property
+    def extra_state_attributes(self):
+        if self.entity_description.key != "last_status":
+            return None
+        return {
+            "last_attempt": self._data.last_attempt,
+            "last_observed": self._data.last_observed,
+            "http_status": self._data.http_status,
+            "outcome_verified": self._data.outcome_verified,
+            "observation_source": "voice_api_get",
+            "webhook_status": "not_configured",
+            "last_webhook_event": None,
+            "audio_verified": False,
+        }

@@ -79,3 +79,18 @@ test_call:
       description: Use the premium version of the selected style when Vonage provides one.
       selector:
         boolean:
+
+check_connection:
+  name: Check connection (no call)
+  description: Authenticate with a read-only GET. Does not create a telephone call.
+  fields:
+    config_entry_id:
+      selector:
+        text:
+refresh_status:
+  name: Refresh last call status
+  description: Read the existing call result from Vonage. Never initiates a call.
+  fields:
+    config_entry_id:
+      selector:
+        text:

@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import Any
 
 import voluptuous as vol
-
 from homeassistant import config_entries
 from homeassistant.helpers import selector
 
@@ -36,7 +35,7 @@ class VonageAIConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         config_entry: config_entries.ConfigEntry,
     ) -> config_entries.OptionsFlow:
         """Create the options flow."""
-        return VonageAIOptionsFlow(config_entry)
+        return VonageAIOptionsFlow()
 
     async def async_step_user(
         self,
@@ -64,12 +63,22 @@ class VonageAIConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     ),
                     vol.Required(CONF_FROM_NUMBER): selector.TextSelector(),
                     vol.Required(CONF_DEFAULT_RECIPIENT): selector.TextSelector(),
-                    vol.Required(CONF_DEFAULT_LANGUAGE, default=DEFAULT_LANGUAGE): selector.TextSelector(),
-                    vol.Required(CONF_DEFAULT_STYLE, default=DEFAULT_STYLE): selector.NumberSelector(
-                        selector.NumberSelectorConfig(min=0, max=99, mode=selector.NumberSelectorMode.BOX)
+                    vol.Required(
+                        CONF_DEFAULT_LANGUAGE, default=DEFAULT_LANGUAGE
+                    ): selector.TextSelector(),
+                    vol.Required(
+                        CONF_DEFAULT_STYLE, default=DEFAULT_STYLE
+                    ): selector.NumberSelector(
+                        selector.NumberSelectorConfig(
+                            min=0, max=99, mode=selector.NumberSelectorMode.BOX
+                        )
                     ),
-                    vol.Required(CONF_DEFAULT_PREMIUM, default=DEFAULT_PREMIUM): selector.BooleanSelector(),
-                    vol.Optional(CONF_DEFAULT_VOICE, default=DEFAULT_VOICE): selector.TextSelector(),
+                    vol.Required(
+                        CONF_DEFAULT_PREMIUM, default=DEFAULT_PREMIUM
+                    ): selector.BooleanSelector(),
+                    vol.Optional(
+                        CONF_DEFAULT_VOICE, default=DEFAULT_VOICE
+                    ): selector.TextSelector(),
                 }
             ),
         )
@@ -77,9 +86,6 @@ class VonageAIConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
 class VonageAIOptionsFlow(config_entries.OptionsFlow):
     """Handle options for default TTS settings."""
-
-    def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
-        self.config_entry = config_entry
 
     async def async_step_init(
         self,
@@ -97,21 +103,31 @@ class VonageAIOptionsFlow(config_entries.OptionsFlow):
                 {
                     vol.Required(
                         CONF_DEFAULT_LANGUAGE,
-                        default=options.get(CONF_DEFAULT_LANGUAGE, data.get(CONF_DEFAULT_LANGUAGE, DEFAULT_LANGUAGE)),
+                        default=options.get(
+                            CONF_DEFAULT_LANGUAGE, data.get(CONF_DEFAULT_LANGUAGE, DEFAULT_LANGUAGE)
+                        ),
                     ): selector.TextSelector(),
                     vol.Required(
                         CONF_DEFAULT_STYLE,
-                        default=options.get(CONF_DEFAULT_STYLE, data.get(CONF_DEFAULT_STYLE, DEFAULT_STYLE)),
+                        default=options.get(
+                            CONF_DEFAULT_STYLE, data.get(CONF_DEFAULT_STYLE, DEFAULT_STYLE)
+                        ),
                     ): selector.NumberSelector(
-                        selector.NumberSelectorConfig(min=0, max=99, mode=selector.NumberSelectorMode.BOX)
+                        selector.NumberSelectorConfig(
+                            min=0, max=99, mode=selector.NumberSelectorMode.BOX
+                        )
                     ),
                     vol.Required(
                         CONF_DEFAULT_PREMIUM,
-                        default=options.get(CONF_DEFAULT_PREMIUM, data.get(CONF_DEFAULT_PREMIUM, DEFAULT_PREMIUM)),
+                        default=options.get(
+                            CONF_DEFAULT_PREMIUM, data.get(CONF_DEFAULT_PREMIUM, DEFAULT_PREMIUM)
+                        ),
                     ): selector.BooleanSelector(),
                     vol.Optional(
                         CONF_DEFAULT_VOICE,
-                        default=options.get(CONF_DEFAULT_VOICE, data.get(CONF_DEFAULT_VOICE, DEFAULT_VOICE)),
+                        default=options.get(
+                            CONF_DEFAULT_VOICE, data.get(CONF_DEFAULT_VOICE, DEFAULT_VOICE)
+                        ),
                     ): selector.TextSelector(),
                 }
             ),

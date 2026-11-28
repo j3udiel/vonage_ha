@@ -1,5 +1,4 @@
-homeassistant>=2024.1.0
-pytest
+-r requirements-test.txt
+homeassistant>=2024.12.0
 pytest-homeassistant-custom-component
-ruff
 

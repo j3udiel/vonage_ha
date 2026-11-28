@@ -6,7 +6,7 @@ The goal is to replace ad-hoc `curl` commands in `configuration.yaml` with a pro
 
 ## Status
 
-This is an early functional version. It supports:
+Version 0.1.4 includes error handling and call outcome tracking. It supports:
 
 - UI setup flow.
 - HACS custom repository structure.
@@ -18,8 +18,30 @@ This is an early functional version. It supports:
 - `vonage_ha.test_call` service.
 - Test call button.
 - Diagnostic sensors for last call status, UUID, recipient, and error.
+- Read-only connection checks and manual status refresh.
+- Bounded GET polling after call creation, without automatic call retries.
+- Persistence of the latest technical outcome and masking of the recipient.
 
 Future versions should add a proper recipient manager, recipient groups, call escalation, per-recipient language/style, confirmation prompts, and event callbacks.
+
+Requires Home Assistant 2024.12 or later for the options-flow and config-entry
+background-task APIs. The repaired flow has been validated on Home Assistant
+2026.11.2, including a received call, the full spoken message and a final
+`completed` state. Automated tests use HTTP and Home Assistant doubles; they do
+not place calls or claim coverage of every supported Home Assistant release.
+
+The options flow uses Home Assistant's [managed config-entry property](https://developers.home-assistant.io/blog/2024/11/12/options-flow/).
+
+### Upgrading from 0.1.3
+
+The existing config entry, service names and entity unique IDs are retained.
+Numeric values previously stored as `voiceName`, such as `"1"`, are interpreted
+as a style. Explicit styles and premium settings continue to work. No credential
+rotation or new Vonage application is required by this update. Restart Home
+Assistant after installing updated Python modules.
+
+Old external shell commands with a hard-coded JWT are not maintained by HACS.
+Replace those callers with `vonage_ha.call`; do not copy a reusable JWT into YAML.
 
 ## HACS
 
@@ -312,6 +334,77 @@ data:
   style: 1
   premium: true
 ```
+
+This service and the test button create real calls to the configured default
+recipient. The default message is a short Spanish Home Assistant test message.
+
+### `vonage_ha.check_connection`
+
+Authenticate with a GET request without creating a telephone call:
+
+```yaml
+action: vonage_ha.check_connection
+response_variable: vonage_connection
+```
+
+This action requires a response variable in scripts. A successful response has
+`authentication: verified`, `http_status: 200` and `call_created: false`.
+
+### `vonage_ha.refresh_status`
+
+Query the last known call UUID without starting another call:
+
+```yaml
+action: vonage_ha.refresh_status
+response_variable: vonage_result
+```
+
+All four actions accept `config_entry_id`, required when multiple Vonage entries
+exist. The call actions optionally return the accepted UUID and status; that
+immediate response does not prove the call completed.
+
+## Outcomes and privacy
+
+After acceptance, the integration makes at most 36 status GET requests, spaced
+at least five seconds apart. It stops on a final status or a query error. A
+timeout or ambiguous creation response is marked `unknown`; no POST is retried.
+Concurrent calls through the same entry are rejected while its monitor is active.
+
+The status sensor includes `last_attempt`, `last_observed`, `http_status`,
+`outcome_verified` and `observation_source`. `http_status` describes the most
+recent observed HTTP operation, so it can change from creation's 201 to a GET's
+200. `outcome_verified: true` means a final outcome was read, including `failed`;
+it does not mean success. `last_error` records request/query errors, not a carrier
+failure code that was never returned by the API. If polling ends before a final
+result, use `refresh_status` to query the existing call.
+
+`audio_verified` remains false because the API cannot establish that a person
+heard the complete message. `completed` and HTTP 200/201 do not replace a human
+audio check. This version has no event webhooks or DTMF handler; the sensor
+reports `webhook_status: not_configured` and a null last webhook event.
+
+Only the recipient's final two digits and technical state are persisted. The
+UUID remains accessible through the authenticated HA sensor. Message text, JWTs,
+private keys, full recipients and raw API error bodies are not stored in the
+integration's result record or emitted in its logs. After a restart, an unfinished
+attempt is restored as `unknown` and is never automatically redialled.
+
+## Development checks
+
+Run the tests without Home Assistant credentials or a Vonage account:
+
+```sh
+python -m pip install -r requirements-test.txt
+python -m pytest -q
+ruff check .
+ruff format --check .
+```
+
+The tests cover JWT signature and lifetime, legacy numeric voice styles, API
+failures and ambiguous responses, no retries, recipient redaction, duplicate
+protection, and bounded observation of final call status. The runtime tests use
+minimal Home Assistant doubles; installation and real audio validation are
+separate checks.
 
 ## Alarmo example
 
